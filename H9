@@ -1,0 +1,40 @@
+namespace HW8
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Write("Enter a name: ");
+            string name = Console.ReadLine();
+
+            name = name.Trim().ToLower();
+            name = char.ToUpper(name[0]) + name.Substring(1);
+
+            Console.Write("Enter exam date: ");
+            string exam = Console.ReadLine();
+
+            DateTime today = new DateTime(2026, 12, 7);
+
+            if (DateTime.TryParseExact(exam, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime n))
+            {
+                int result = (n - today).Days;
+
+                Console.WriteLine($"{name} your exam is on {n:dddd},{n:dd.MM.yyyy} - {result} days left.");
+
+                if (n.DayOfWeek == DayOfWeek.Saturday || n.DayOfWeek == DayOfWeek.Sunday)
+                {
+                    Console.WriteLine("Exam weekend?");
+                }
+
+                                                                            
+            }
+            else
+            {
+                Console.WriteLine("Invalid date!");
+            }
+
+
+
+        }
+    }
+}
