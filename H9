@@ -1,40 +1,77 @@
-namespace HW8
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace HW8._1
 {
-    internal class Program
+       class Loan : IComparable<Loan>
     {
-        static void Main(string[] args)
+        public string Title { get; set; }
+        public string Member { get; set; }
+        public DateTime LoanDate { get; set; }
+        public DateTime DueDate => LoanDate.AddDays(14);
+
+        public int CompareTo(Loan other)
         {
-            Console.Write("Enter a name: ");
-            string name = Console.ReadLine();
+            return DueDate.CompareTo(other.DueDate);
+        }
+    }
 
-            name = name.Trim().ToLower();
-            name = char.ToUpper(name[0]) + name.Substring(1);
+    class Program
+    {
+        static void Main()
+        {
+            
+            Console.Write("Member name: ");
+            string member = Console.ReadLine().Trim();
 
-            Console.Write("Enter exam date: ");
-            string exam = Console.ReadLine();
+            Console.Write("Book title: ");
+            string title = Console.ReadLine().Trim();
 
-            DateTime today = new DateTime(2026, 12, 7);
+            
+            Console.Write("Book code (e.g. LIB-2026-0042): ");
+            string code = Console.ReadLine().Trim();
 
-            if (DateTime.TryParseExact(exam, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime n))
+            if (!code.StartsWith("LIB-") || code.Split('-').Length != 3)
             {
-                int result = (n - today).Days;
-
-                Console.WriteLine($"{name} your exam is on {n:dddd},{n:dd.MM.yyyy} - {result} days left.");
-
-                if (n.DayOfWeek == DayOfWeek.Saturday || n.DayOfWeek == DayOfWeek.Sunday)
-                {
-                    Console.WriteLine("Exam weekend?");
-                }
-
-                                                                            
-            }
-            else
-            {
-                Console.WriteLine("Invalid date!");
+                Console.WriteLine("Invalid book code!");
+                return;
             }
 
+            
+            Console.Write("Loan date (dd.MM.yyyy): ");
+            DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime loanDate);
 
+            Loan loan = new Loan
+            {
+                Title = title,
+                Member = member,
+                LoanDate = loanDate
+            };
 
+            
+            Console.Write("Return date (dd.MM.yyyy): ");
+            DateTime.TryParseExact(Console.ReadLine(), "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime returnDate);
+
+            int lateDays = (returnDate - loan.DueDate).Days;
+            if (lateDays < 0) lateDays = 0;
+
+            int lateFee = lateDays * 5;
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("\n--- RECEIPT ---");
+            sb.AppendLine($"Member      : {loan.Member}");
+            sb.AppendLine($"Book        : {loan.Title} ({code})");
+            sb.AppendLine($"Loan Date   : {loan.LoanDate:dd.MM.yyyy}");
+            sb.AppendLine($"Due Date    : {loan.DueDate:dd.MM.yyyy}");
+            sb.AppendLine($"Return Date : {returnDate:dd.MM.yyyy}");
+            sb.AppendLine($"Late Days   : {lateDays}");
+            sb.AppendLine($"Late Fee    : {lateFee} TL");
+
+            Console.WriteLine(sb.ToString());
+
+           
         }
     }
 }
